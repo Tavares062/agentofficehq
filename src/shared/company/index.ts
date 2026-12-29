@@ -4,7 +4,19 @@ import { enCompany } from './en.ts';
 import type { CompanyText, MemberKey, StageKey } from './text.ts';
 import { trCompany } from './tr.ts';
 
-const TEXTS: Record<Locale, CompanyText> = { tr: trCompany, en: enCompany };
+// Keep member names identical to the names used for delegation in the existing English prompts.
+const ptCompany: CompanyText = {
+  ...enCompany,
+  slugLocale: 'pt-BR',
+  productTeam: 'Produto',
+  stages: {
+    analysis: { ...enCompany.stages.analysis, team: 'Análise' },
+    design: { ...enCompany.stages.design, team: 'Design' },
+    development: { ...enCompany.stages.development, team: 'Desenvolvimento' },
+    test: { ...enCompany.stages.test, team: 'Testes' },
+  },
+};
+const TEXTS: Record<Locale, CompanyText> = { tr: trCompany, en: enCompany, pt: ptCompany };
 
 // Allowed tools in Claude's rule syntax; providers translate them (see infrastructure/providers).
 // Reading and searching files needs no rule; everything not listed is refused.

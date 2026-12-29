@@ -18,7 +18,9 @@
     "dev": "vite",
     "server": "tsx watch src/server/main.ts",
     "typecheck": "tsc",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "entrar": "bash .devcontainer/login.sh",
+    "preparar": "npm ci --ignore-scripts && npm ci --prefix .devcontainer && npm run build && bash .devcontainer/start.sh"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",

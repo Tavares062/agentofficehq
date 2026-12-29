@@ -1,0 +1,24 @@
+{
+  "name": "Agent Office · Claude Code",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "remoteUser": "node",
+  "forwardPorts": [4317],
+  "portsAttributes": {
+    "4317": {
+      "label": "Agent Office 3D",
+      "onAutoForward": "openBrowserOnce"
+    }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "postCreateCommand": "npm ci --ignore-scripts && npm ci --prefix .devcontainer && npm run build",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "workbench.startupEditor": "readme",
+        "remote.autoForwardPorts": true
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { teamGroups } from '../domain/views.ts';
 import { Avatar, RichText } from './common.tsx';
 import { useActions, useOffice, useT } from './store.tsx';
 
-export function Sidebar() {
+export function Sidebar({ onPick }: { onPick: () => void }) {
   const agents = useOffice(s => s.agents);
   const t = useT();
   const list = useMemo(() => Object.values(agents), [agents]);
@@ -14,7 +14,7 @@ export function Sidebar() {
   return (
     <aside id="team" className="side">
       <div className="sec-title"><span>{t('side.team')}</span><span id="team-count">{list.length || ''}</span></div>
-      <div id="team-list" className="team-list">
+      <div id="team-list" className="team-list" onClick={e => { if ((e.target as Element).closest('.member')) onPick(); }}>
         {!list.length && <div className="empty-note"><RichText text={t('side.empty')} /></div>}
         {groups.map(g => (
           <div key={g.name ?? ''}>

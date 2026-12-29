@@ -1,5 +1,22 @@
 # Agent Office
 
+## Usar pelo celular
+
+[**Abrir ou retomar o escritório no GitHub Codespaces**](https://codespaces.new/Tavares062/agentofficehq/tree/office-mobile?quickstart=1)
+
+1. Abra o link no navegador, entre no GitHub e escolha **Create codespace** ou **Resume**. Se houver escolha de máquina, 2 núcleos bastam para começar. Confira a cota antes de criar.
+2. Aguarde a instalação. Abra o terminal do Codespace pelo menu **☰ → Terminal → New Terminal**. Na primeira vez, rode `npm run entrar`. Siga as instruções oficiais do Claude. Se ele fornecer um código de autorização, use-o somente no terminal de origem.
+3. Toque no link do escritório no terminal ou abra **Ports → 4317 → Open in Browser**. Mantenha a porta em **Private**. O escritório usa o controle de acesso do GitHub e não tem login próprio.
+4. Toque no balão de conversa. Para uma primeira verificação curta, envie “Consulte a lista da equipe e diga quantos perfis há por departamento. Não delegue tarefas nem altere arquivos.”
+
+O escritório abre com os 14 perfis padrão e cinco equipes. Os controles principais estão em português. Alguns ajustes e nomes de cargos continuam em inglês. Você pode ver o escritório antes de conectar a IA. Enviar tarefas usa a conta do Claude. Em um ambiente novo, até dois agentes trabalham simultaneamente e as alterações feitas em cópias Git separadas aguardam aprovação. A pasta de trabalho inicial é `workspace/`, separada do código do escritório e sem conexão automática com seus outros projetos.
+
+Se o preparo falhar, rode `npm run preparar` no terminal e confira a aba **Ports**. Se enviou uma tarefa antes do login e a fila pausou, entre no Claude e use **Configurações → Modelos e CLI → Retomar fila**. Nunca publique senhas, chaves ou os arquivos de trabalho no repositório.
+
+Ao terminar, [pare o Codespace](https://github.com/codespaces) para poupar a cota de processamento. O armazenamento continua contando até a exclusão. Retome o mesmo ambiente para manter o histórico e guarde cópias privadas das entregas importantes antes de excluí-lo.
+
+---
+
 <div align="center">
   <p><strong>A living HQ for your AI coding team.</strong></p>
   <p>Hire agents. Delegate work. Watch the whole team move from request to delivery—in a playful 3D office.</p>

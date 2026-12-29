@@ -16,7 +16,7 @@ const SECTIONS = ['general', 'cli', 'work', 'limits', 'rules', 'team'] as const;
 type Section = typeof SECTIONS[number];
 
 // Language names are shown in their own language
-const LANGUAGE_NAMES: Record<Locale, string> = { tr: 'Türkçe', en: 'English' };
+const LANGUAGE_NAMES: Record<Locale, string> = { tr: 'Türkçe', en: 'English', pt: 'Português (Brasil)' };
 
 export function ModalHost() {
   const modal = useOffice(s => s.modal);

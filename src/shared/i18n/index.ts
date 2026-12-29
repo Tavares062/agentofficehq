@@ -1,12 +1,13 @@
 // Localization: Turkish and English catalogs and the `t()` helper. Every user-facing string goes through here.
 import { en } from './en.ts';
+import { pt } from './pt.ts';
 import { tr } from './tr.ts';
 
-export const LOCALES = ['tr', 'en'] as const;
+export const LOCALES = ['tr', 'en', 'pt'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type TKey = keyof typeof tr;
 
-const CATALOGS: Record<Locale, Record<TKey, string>> = { tr, en };
+const CATALOGS: Record<Locale, Record<TKey, string>> = { tr, en, pt };
 export type Translate = (key: TKey, params?: Record<string, string | number>) => string;
 
 export const DEFAULT_LOCALE: Locale = 'tr';

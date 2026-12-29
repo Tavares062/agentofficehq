@@ -282,6 +282,14 @@ export class World {
     if (first) {
       this.camera.position.set(m * 0.42, m * 0.72, m * 0.82);
       this.controls.target.set(0, 0, 0);
+      // Start on a staffed room in portrait orientation. Tapping the floor resumes follow mode.
+      const firstTeam = office.items.find(i => i.type === 'zone' && i.room === 'team');
+      if (firstTeam && this.camera.aspect < 1) {
+        const c = center(firstTeam);
+        this.follow = false;
+        this.controls.target.set(c.x - W / 2, 0, c.z - D / 2 + 3);
+        this.camera.position.set(9, 24, 21).add(this.controls.target);
+      }
     } else if (sizeChanged) {
       // When the office grows the root is re-centered; shift the camera the same amount so the view does not jump
       const shift = this.root.position.clone().sub(oldRoot);
@@ -779,7 +787,9 @@ export class World {
       av = new Avatar(agent, () => this.t);
       const { width: W, depth: D } = this.office;
       const spot = this.rememberedSpot(agent.id);
+      const desk = this.camera.aspect < 1 && agent.deskId && seatPoint(this.office.items, agent.deskId);
       if (spot) av.group.position.set(spot[0], 0, spot[1]);
+      else if (desk) av.group.position.set(desk.x, 0, desk.z);
       else {
         // Enter from the front edge
         av.group.position.set(W / 2 + rand(-1, 1), 0, D - 0.5);
@@ -844,7 +854,13 @@ export class World {
     const c = center(z);
     const toT = new THREE.Vector3(c.x, 0, c.z).add(this.root.position);
     const offset = this.camera.position.clone().sub(this.controls.target);
-    offset.setLength(Math.max(7, Math.max(zw, zd) * (id ? 1.25 : 1.05)));
+    const size = Math.max(zw, zd);
+    if (this.camera.aspect < 1) {
+      // The short side of the viewport determines how much a portrait camera can show.
+      const distance = Math.min(155, size * (id ? 1.55 : 2.1) / this.camera.aspect);
+      this.controls.maxDistance = Math.max(this.controls.maxDistance, distance);
+      offset.setLength(Math.max(8, distance));
+    } else offset.setLength(Math.max(7, size * (id ? 1.25 : 1.05)));
     this.camFly = { t: 0, fromT: this.controls.target.clone(), fromP: this.camera.position.clone(), toT, toP: toT.clone().add(offset) };
   }
 
@@ -1192,6 +1208,7 @@ export class World {
       this.renderer.shadowMap.needsUpdate = true;
     }
     this.composer.render();
+    this.labels.domElement.classList.toggle('distant', this.controls.getDistance() > 56);
     this.labels.render(this.scene, this.camera);
   }
 

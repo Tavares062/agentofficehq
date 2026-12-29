@@ -1,6 +1,6 @@
 import type { Locale, TKey, Translate } from '../../shared/i18n/index.ts';
 
-const DATE_LOCALES: Record<Locale, string> = { tr: 'tr-TR', en: 'en-US' };
+const DATE_LOCALES: Record<Locale, string> = { tr: 'tr-TR', en: 'en-US', pt: 'pt-BR' };
 
 export const statusLabel = (t: Translate, status: string) => t(`status.${status}` as TKey);
 export const taskStatusLabel = (t: Translate, status: string) => t(`taskStatus.${status}` as TKey);

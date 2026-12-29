@@ -1,0 +1,11 @@
+{
+  "name": "agent-office-codespaces",
+  "private": true,
+  "scripts": {
+    "entrar": "claude auth login --claudeai",
+    "status": "claude auth status --text"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358"
+  }
+}

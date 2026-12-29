@@ -27,6 +27,13 @@ import { createApp } from './interface/app.ts';
 // First-run language comes from the environment; afterwards it is a setting.
 const language = resolveLocale(process.env.LOCALE || process.env.LANG);
 const store = new JsonStateStore(path.join(DATA, 'state.json'), { cwd: path.join(ROOT, 'workspace'), language });
+// Only the first launch of the Codespaces setup changes defaults. Keep saved work intact.
+if (store.fresh && process.env.OFFICE_STARTER === '1') {
+  store.state.office.name = 'Studio';
+  store.state.settings.worktrees = true;
+  store.state.settings.approveMerges = true;
+  store.state.settings.limits = { ...store.state.settings.limits, maxConcurrent: 2 };
+}
 const logs = new FileLogBook(path.join(DATA, 'logs'));
 const events = new SseBroadcaster();
 const presence = new PresenceBoard();
@@ -49,7 +56,7 @@ const workspace = new Workspace(store, notify, runner, logs, i18n, agents, fileT
 const journals = new Journals(store, fileTree, i18n);
 notify.onTask(task => journals.touch(task));
 
-const app = createApp({ agents, tasks, schedules, approvals, knowledge, github, workspace, events, i18n, clientDir: path.join(ROOT, 'dist', 'client') });
+const app = createApp({ forwardedOrigin: process.env.OFFICE_FORWARDED_ORIGIN, agents, tasks, schedules, approvals, knowledge, github, workspace, events, i18n, clientDir: path.join(ROOT, 'dist', 'client') });
 
 agents.relayout();
 const server = serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {

@@ -11,7 +11,7 @@ import { notFound } from '../domain/errors.ts';
 import { createApp } from './app.ts';
 import { limits } from './schemas.ts';
 
-function setup() {
+function setup(forwardedOrigin?: string) {
   const calls: unknown[][] = [];
   const tasks = {
     edit: (id: string, prompt: string) => (calls.push(['edit', id, prompt]), { id, prompt }),
@@ -33,10 +33,10 @@ function setup() {
     importTeam: (members: object[], replace: boolean) => (calls.push(['importTeam', members, replace]), { added: ['A'], skipped: 0 }),
   } as unknown as Agents;
   const workspace = { logsOf: (id: string) => (calls.push(['logs', id]), []) } as unknown as Workspace;
-  const app = createApp({ tasks, knowledge, agents, workspace, i18n: { t: createT('en') } as Translator, clientDir: '/nowhere' } as Parameters<typeof createApp>[0]);
+  const app = createApp({ forwardedOrigin, tasks, knowledge, agents, workspace, i18n: { t: createT('en') } as Translator, clientDir: '/nowhere' } as Parameters<typeof createApp>[0]);
   const call = (method: string, path: string, body?: object) =>
     app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
-  return { calls, call };
+  return { calls, call, app };
 }
 
 test('PATCH /tasks/:id trims the prompt and refuses an empty one', async () => {
@@ -130,4 +130,29 @@ test('POST /team/import takes a team file, keeps only setup fields and refuses a
     assert.equal((await call('POST', '/api/team/import', bad)).status, 400);
   }
   assert.equal(calls.length, 1);
+});
+
+test('private Codespaces forwarding checks the configured origin even when the proxy rewrites Host', async () => {
+  const trusted = 'https://example-4317.app.github.dev';
+  const { app, calls } = setup(trusted);
+  const pause = async (origin?: string) => app.request('/api/office/pause', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Host: 'localhost:4317', ...(origin ? { Origin: origin } : {}) },
+    body: JSON.stringify({ paused: true }),
+  });
+  assert.equal((await pause(trusted)).status, 200);
+  assert.equal((await pause('https://other-4317.app.github.dev')).status, 403);
+  assert.equal((await pause('null')).status, 403);
+  assert.equal((await pause()).status, 200); // local, non-browser MCP client
+  assert.equal(calls.length, 2);
+});
+
+test('direct access still requires a matching host on browser writes', async () => {
+  const { app } = setup();
+  const post = (origin: string) => app.request('/api/office/pause', {
+    method: 'POST', headers: { Origin: origin, Host: 'localhost:4317', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paused: true }),
+  });
+  assert.equal((await post('http://localhost:4317')).status, 200);
+  assert.equal((await post('https://example.org')).status, 403);
 });

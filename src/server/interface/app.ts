@@ -18,7 +18,7 @@ import { DomainError } from '../domain/errors.ts';
 import type { SseBroadcaster } from '../infrastructure/sseBroadcaster.ts';
 import * as schema from './schemas.ts';
 
-interface Services { agents: Agents; tasks: Tasks; schedules: Schedules; approvals: Approvals; knowledge: Knowledge; github: Github; workspace: Workspace; events: SseBroadcaster; i18n: Translator; clientDir: string }
+interface Services { forwardedOrigin?: string; agents: Agents; tasks: Tasks; schedules: Schedules; approvals: Approvals; knowledge: Knowledge; github: Github; workspace: Workspace; events: SseBroadcaster; i18n: Translator; clientDir: string }
 
 // Validates the JSON body; failures answer `{ error }` like every other error in this API.
 // Schema messages are translation keys.
@@ -35,7 +35,7 @@ const contentType = (file: string) => TYPES[path.extname(file).slice(1).toLowerC
 // For routes whose body is optional.
 const optionalBody = async (req: { json(): Promise<unknown> }) => req.json().catch(() => ({}));
 
-export function createApp({ agents, tasks, schedules, approvals, knowledge, github, workspace, events, i18n, clientDir }: Services) {
+export function createApp({ forwardedOrigin, agents, tasks, schedules, approvals, knowledge, github, workspace, events, i18n, clientDir }: Services) {
   const app = new Hono();
   const body = <T extends ZodType>(s: T) => validated(s, i18n);
 
@@ -52,10 +52,15 @@ export function createApp({ agents, tasks, schedules, approvals, knowledge, gith
   api.use('*', async (c, next) => {
     const origin = c.req.header('origin');
     if (c.req.method === 'GET' || c.req.method === 'HEAD' || !origin) return next();
-    let host = '';
-    try { host = new URL(origin).host; } catch {}
-    if (!host || host !== c.req.header('host')) return c.json({ error: i18n.t('err.foreignOrigin') }, 403);
-    return next();
+    // A private Codespaces proxy can rewrite Host. Trust only its configured HTTPS origin.
+    if (forwardedOrigin) {
+      if (origin === forwardedOrigin && origin.startsWith('https://')) return next();
+    } else {
+      let host = '';
+      try { host = new URL(origin).host; } catch {}
+      if (host && host === c.req.header('host')) return next();
+    }
+    return c.json({ error: i18n.t('err.foreignOrigin') }, 403);
   });
 
   api.get('/state', async (c) => c.json(await workspace.snapshot()));

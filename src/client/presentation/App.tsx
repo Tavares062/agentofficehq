@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { StageHolder } from '../infrastructure/stageHolder.ts';
 import { Inspector } from './Inspector.tsx';
 import { ModalHost } from './Modals.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { StagePanel } from './StagePanel.tsx';
 import { TopBar } from './TopBar.tsx';
-import { useActions, useLocale, useOffice } from './store.tsx';
+import { useActions, useLocale, useOffice, useT } from './store.tsx';
 
 const Toasts = () => {
   const toasts = useOffice(s => s.toasts);
@@ -16,6 +16,9 @@ export function App({ holder }: { holder: StageHolder }) {
   const { init, escape, setDark } = useActions();
   const theme = useOffice(s => s.theme);
   const locale = useLocale();
+  const t = useT();
+  const [roster, showRoster] = useState(false);
+  const closeRoster = () => showRoster(false);
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
@@ -36,19 +39,21 @@ export function App({ holder }: { holder: StageHolder }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      if (roster) return closeRoster();
       const el = document.activeElement as HTMLElement | null;
       if (el && /INPUT|TEXTAREA|SELECT/.test(el.tagName)) return el.blur();
       escape();
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [escape]);
+  }, [escape, roster]);
 
   return (
     <>
-      <TopBar />
-      <div className="layout">
-        <Sidebar />
+      <TopBar roster={roster} showRoster={showRoster} />
+      <div className={roster ? 'layout with-roster' : 'layout'}>
+        {roster && <button className="roster-shade" aria-label={t('ui.close')} onClick={closeRoster} />}
+        <Sidebar onPick={closeRoster} />
         <StagePanel holder={holder} />
         <Inspector />
       </div>

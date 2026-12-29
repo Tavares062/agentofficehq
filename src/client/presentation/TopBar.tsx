@@ -3,12 +3,20 @@ import { spentToday, stats } from '../domain/views.ts';
 import { FunMenu } from './Fun.tsx';
 import { useActions, useOffice, useT } from './store.tsx';
 
-export function TopBar() {
+export function TopBar({ roster, showRoster }: { roster: boolean; showRoster: (open: boolean) => void }) {
   const officeName = useOffice(s => s.office?.name);
   const agents = useOffice(s => s.agents);
   const tasks = useOffice(s => s.tasks);
+  const tab = useOffice(s => s.drawerTab);
   const kanbanOpen = useOffice(s => s.kanbanOpen);
-  const { toggleKanban, openModal, setDrawerTab, setPaused } = useActions();
+  const { toggleKanban, openModal, setDrawerTab, setPaused, select, toggleChat } = useActions();
+  const closePanels = () => {
+    showRoster(false);
+    if (!window.matchMedia('(max-width: 960px)').matches) return;
+    select(null);
+    toggleChat(false);
+    toggleKanban(false);
+  };
   const paused = useOffice(s => !!s.settings.paused);
   const pendingApprovals = useOffice(s => s.approvals.filter(a => a.status === 'pending').length);
   const cap = useOffice(s => s.settings.limits?.dailyBudgetUsd ?? 0);
@@ -31,13 +39,18 @@ export function TopBar() {
           </span>
         )}
       </div>
+      <button className="roster-toggle" aria-controls="team" aria-expanded={roster}
+        onClick={() => { closePanels(); showRoster(!roster); }}>{t('side.team')} <b>{Object.keys(agents).length}</b></button>
       <div className="actions">
         <FunMenu />
-        <button className={paused ? 'active' : ''} title={t(paused ? 'top.resumeHint' : 'top.pauseHint')} onClick={() => setPaused(!paused)}>{t(paused ? 'top.resume' : 'top.pause')}</button>
-        <button className={`badged ${pendingApprovals ? 'alert' : ''}`} onClick={() => setDrawerTab('approvals')}>{t('top.approvals')}{pendingApprovals > 0 && <span className="badge">{pendingApprovals}</span>}</button>
-        <button className={kanbanOpen ? 'active' : ''} onClick={() => toggleKanban()}>{t('top.tasks')}</button>
+        <button className={paused ? 'pause-toggle active' : 'pause-toggle'} title={t(paused ? 'top.resumeHint' : 'top.pauseHint')} onClick={() => setPaused(!paused)}>{t(paused ? 'top.resume' : 'top.pause')}</button>
+        <button className={`badged ${pendingApprovals ? 'alert' : ''} ${kanbanOpen && tab === 'approvals' ? 'active' : ''}`} onClick={() => { closePanels(); setDrawerTab('approvals'); }}>{t('top.approvals')}{pendingApprovals > 0 && <span className="badge">{pendingApprovals}</span>}</button>
+        <button className={kanbanOpen && tab !== 'approvals' ? 'task-toggle active' : 'task-toggle'} onClick={() => {
+          if (window.matchMedia('(max-width: 960px)').matches) { closePanels(); if (!kanbanOpen || tab !== 'board') setDrawerTab('board'); }
+          else toggleKanban();
+        }}>{t('top.tasks')}</button>
         <button className="icon" title={t('top.settings')} onClick={() => openModal('settings')}>⚙</button>
-        <button className="primary" onClick={() => openModal('hire')}>{t('top.hire')}</button>
+        <button className="primary" onClick={() => { closePanels(); openModal('hire'); }}>{t('top.hire')}</button>
       </div>
     </header>
   );
