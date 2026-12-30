@@ -567,7 +567,8 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
 .diff-file .st { color: var(--muted); }
 .diff-file .plus { color: var(--ok-text); }
 .diff-file .minus { color: var(--err-text); }
-.diff-patch { margin: 4px 0 2px; max-height: 340px; overflow: auto; background: var(--surface); border-radius: 6px; font: 11px/1.5 var(--mono); padding: 6px 0; }
+/* Never shrinks in the detail column, which scrolls: a shrunken patch showed no line at all */
+.diff-patch { flex: none; margin: 4px 0 2px; max-height: 340px; overflow: auto; background: var(--surface); border-radius: 6px; font: 11px/1.5 var(--mono); padding: 6px 0; }
 .diff-patch div { padding: 0 8px; white-space: pre; width: max-content; min-width: 100%; }
 .diff-patch .add { background: var(--ok-soft); color: var(--ok-text); }
 .diff-patch .del { background: var(--err-soft); color: var(--err-text); }
@@ -655,6 +656,12 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
   .drawer-head .seg { min-width: 0; overflow-x: auto; }
   .drawer-head .seg button { height: 36px; flex-shrink: 0; }
   .drawer-tools .sm { display: none; }
+  .files { grid-template: minmax(0, 2fr) minmax(0, 3fr) / minmax(0, 1fr); }
+  .files:has(.files-view > .empty) { grid-template-rows: minmax(0, 3fr) minmax(0, 1fr); }
+  .files-side { max-height: none; }
+  .files-bar input { min-width: 0; }
+  .files-root { display: none; }
+  .files-tree button { min-height: 38px; align-items: center; }
   .columns { grid-template-columns: repeat(4, minmax(min(81vw, 310px), 1fr)); overflow-x: auto; scroll-snap-type: x proximity; }
   .col { scroll-snap-align: center; min-width: 0; }
   .appr-actions, .row { flex-wrap: wrap; }
@@ -673,4 +680,6 @@ a.button-link.sm { font-size: 12px; padding: 3px 9px; }
   .brand { flex: 1; }
   .topbar button { padding-inline: 8px; }
   .chat, .side.right { position: fixed; inset: 0; width: auto; }
+  /* Too short to stack: the list goes next to what is open */
+  .flow, .files, .files:has(.files-view > .empty) { grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); }
 }

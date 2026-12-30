@@ -14,12 +14,12 @@ export function Sidebar({ onPick }: { onPick: () => void }) {
   return (
     <aside id="team" className="side">
       <div className="sec-title"><span>{t('side.team')}</span><span id="team-count">{list.length || ''}</span></div>
-      <div id="team-list" className="team-list" onClick={e => { if ((e.target as Element).closest('.member')) onPick(); }}>
+      <div id="team-list" className="team-list">
         {!list.length && <div className="empty-note"><RichText text={t('side.empty')} /></div>}
         {groups.map(g => (
           <div key={g.name ?? ''}>
             {g.name && <div className="team-head"><i style={{ background: g.dot }} />{g.name}<span>{g.members.length}</span></div>}
-            {g.members.map(a => <Member key={a.id} agent={a} />)}
+            {g.members.map(a => <Member key={a.id} agent={a} onPick={onPick} />)}
           </div>
         ))}
       </div>
@@ -27,12 +27,13 @@ export function Sidebar({ onPick }: { onPick: () => void }) {
   );
 }
 
-function Member({ agent: a }: { agent: PublicAgent }) {
+function Member({ agent: a, onPick }: { agent: PublicAgent; onPick: () => void }) {
   const t = useT();
   const selected = useOffice(s => s.selectedId === a.id);
   const sign = useOffice(s => s.attention[a.id]);
   const { select, handoff, dropFile, openAttention } = useActions();
   const [over, setOver] = useState(false);
+  const pick = () => { select(a.id, true); onPick(); };
   // Task cards and files can be dropped on a member to give them the work
   const droppable = (e: DragEvent) => [...e.dataTransfer.types].some(x => x === TASK_DRAG_TYPE || x === 'Files');
   const onDrop = (e: DragEvent) => {
@@ -44,15 +45,15 @@ function Member({ agent: a }: { agent: PublicAgent }) {
     else if (file) dropFile(a.id, file);
   };
   return (
-    <div className={`member ${selected ? 'selected' : ''} ${over ? 'drop' : ''}`} data-status={a.status} data-tone={sign?.tone} onClick={() => select(a.id, true)}
-      role="button" tabIndex={0} aria-pressed={selected} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(a.id, true); } }}
+    <div className={`member ${selected ? 'selected' : ''} ${over ? 'drop' : ''}`} data-status={a.status} data-tone={sign?.tone} onClick={pick}
+      role="button" tabIndex={0} aria-pressed={selected} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }}
       onDragOver={e => { if (droppable(e)) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
       <Avatar agent={a} />
       <div className="meta">
         <div className="nm">{a.name}</div>
         {a.status === 'working' && <div className="act">{a.activity}</div>}
         {a.status !== 'working' && !sign && <div className="rl">{a.role}{a.kind === 'human' ? ` · ${t('side.human')}` : ''}</div>}
-        {sign && <button className="why" title={sign.text} onClick={e => { e.stopPropagation(); select(a.id, true); openAttention(a.id); }}>{sign.text}</button>}
+        {sign && <button className="why" title={sign.text} onClick={e => { e.stopPropagation(); pick(); openAttention(a.id); }}>{sign.text}</button>}
       </div>
       <div className="q">{a.queued ? `+${a.queued}` : ''}</div>
     </div>
